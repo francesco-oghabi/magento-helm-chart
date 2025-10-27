@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Configuration guide for Magento 2 Helm Chart - customize your Kubernetes deployment">
+    <title>Configuration Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Configuration Guide</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#overview">Overview</a></li>
+                        <li><a href="#magento">Magento Configuration</a></li>
+                        <li><a href="#database">Database</a></li>
+                        <li><a href="#redis">Redis</a></li>
+                        <li><a href="#varnish">Varnish</a></li>
+                        <li><a href="#resources">Resources</a></li>
+                        <li><a href="#env-variables">Environment Variables</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Configuration Guide</h1>
+                <p class="lead">Learn how to configure the Magento 2 Helm Chart for your specific requirements.</p>
+
+                <section id="overview">
+                    <h2>Configuration Overview</h2>
+                    <p>The chart is configured through the <code>values.yaml</code> file. It's recommended to create a custom values file for your environment:</p>
+                    <div class="code-block">
+                        <pre><code>cp values.yaml values_production.yaml</code></pre>
+                    </div>
+                </section>
+
+                <section id="magento">
+                    <h2>Magento Configuration</h2>
+
+                    <h3>Basic Settings</h3>
+                    <div class="code-block">
+                        <pre><code>magento:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: custom/magento
+    tag: "2.4.7-p6"
+    pullPolicy: IfNotPresent</code></pre>
+                    </div>
+
+                    <h3>Resource Limits</h3>
+                    <div class="code-block">
+                        <pre><code>magento:
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 2000m
+      memory: 4Gi</code></pre>
+                    </div>
+
+                    <h3>MAGENTO_CLOUD_ROUTES</h3>
+                    <p>This base64-encoded JSON defines your domain routing:</p>
+                    <div class="code-block">
+                        <pre><code># Example JSON (before encoding)
+{
+  "https://your-domain.com/": {
+    "type": "upstream",
+    "original_url": "https://your-domain.com/"
+  }
+}
+
+# Encode to base64
+echo '{"https://your-domain.com/":{"type":"upstream"}}' | base64</code></pre>
+                    </div>
+
+                    <h3>MAGENTO_CLOUD_RELATIONSHIPS</h3>
+                    <p>Defines connections to services:</p>
+                    <div class="code-block">
+                        <pre><code># Example JSON structure
+{
+  "database": [{
+    "host": "mariadb",
+    "port": 3306,
+    "username": "magento",
+    "password": "password",
+    "path": "magento"
+  }],
+  "redis": [{
+    "host": "redis",
+    "port": 6379
+  }]
+}</code></pre>
+                    </div>
+                </section>
+
+                <section id="database">
+                    <h2>Database Configuration</h2>
+
+                    <h3>MariaDB Settings</h3>
+                    <div class="code-block">
+                        <pre><code>mariadb:
+  enabled: true
+  auth:
+    rootPassword: "strong-root-password"
+    database: magento
+    username: magento
+    password: "strong-user-password"
+
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+      storageClass: "longhorn"
+
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 2000m
+      memory: 4Gi</code></pre>
+                    </div>
+
+                    <div class="note warning">
+                        <strong>Security Warning:</strong> Always use strong passwords and never commit them to version control. Use Kubernetes Secrets or External Secrets Operator instead.
+                    </div>
+                </section>
+
+                <section id="redis">
+                    <h2>Redis Configuration</h2>
+
+                    <p>Redis is used for caching and session storage:</p>
+                    <div class="code-block">
+                        <pre><code>redis:
+  enabled: true
+  architecture: standalone
+  auth:
+    enabled: false  # Or enable with password
+
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi</code></pre>
+                    </div>
+                </section>
+
+                <section id="varnish">
+                    <h2>Varnish Configuration</h2>
+
+                    <p>Varnish provides HTTP caching for improved performance:</p>
+                    <div class="code-block">
+                        <pre><code>varnish:
+  enabled: true
+  replicaCount: 2
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+  # Custom VCL configuration in values.yaml
+  vcl: |
+    # Your custom VCL here</code></pre>
+                    </div>
+                </section>
+
+                <section id="resources">
+                    <h2>Resource Management</h2>
+
+                    <h3>Best Practices</h3>
+                    <ul>
+                        <li>Always define both requests and limits</li>
+                        <li>Set requests to expected baseline usage</li>
+                        <li>Set limits to prevent resource starvation</li>
+                        <li>Monitor actual usage and adjust accordingly</li>
+                    </ul>
+
+                    <h3>Recommended Resources by Environment</h3>
+
+                    <h4>Development</h4>
+                    <div class="code-block">
+                        <pre><code>magento:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi</code></pre>
+                    </div>
+
+                    <h4>Production</h4>
+                    <div class="code-block">
+                        <pre><code>magento:
+  resources:
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+    limits:
+      cpu: 4000m
+      memory: 8Gi</code></pre>
+                    </div>
+                </section>
+
+                <section id="env-variables">
+                    <h2>Environment Variables</h2>
+
+                    <h3>SMTP Configuration</h3>
+                    <div class="code-block">
+                        <pre><code>magento:
+  env:
+    - name: RELAYHOST
+      value: "smtp.your-provider.com"
+    - name: SMTP_USE_TLS
+      value: "true"
+    - name: SMTP_USERNAME
+      valueFrom:
+        secretKeyRef:
+          name: smtp-credentials
+          key: username
+    - name: SMTP_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: smtp-credentials
+          key: password</code></pre>
+                    </div>
+
+                    <h3>PHP Configuration</h3>
+                    <div class="code-block">
+                        <pre><code>magento:
+  env:
+    - name: PHP_MEMORY_LIMIT
+      value: "4G"
+    - name: PHP_MAX_EXECUTION_TIME
+      value: "3600"
+    - name: PHP_UPLOAD_MAX_FILESIZE
+      value: "64M"</code></pre>
+                    </div>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="installation.html" class="btn btn-secondary">← Installation</a>
+                    <a href="security.html" class="btn btn-primary">Next: Security →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

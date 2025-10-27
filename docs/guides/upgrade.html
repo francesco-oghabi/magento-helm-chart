@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Upgrade Guide</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#preparation">Preparation</a></li>
+                        <li><a href="#upgrade">Upgrade Process</a></li>
+                        <li><a href="#rollback">Rollback</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Upgrade Guide</h1>
+                <p class="lead">Safely upgrade your Magento Helm Chart deployment.</p>
+
+                <section id="preparation">
+                    <h2>Preparation</h2>
+
+                    <h3>Backup</h3>
+                    <div class="code-block">
+                        <pre><code># Backup database
+kubectl exec -it mariadb-0 -n magento -- \\
+  mysqldump -u root -p magento > backup.sql
+
+# Backup media files
+kubectl cp magento/magento-xxx:/app/pub/media ./media-backup</code></pre>
+                    </div>
+                </section>
+
+                <section id="upgrade">
+                    <h2>Upgrade Process</h2>
+
+                    <div class="code-block">
+                        <pre><code># Pull latest chart
+git pull origin main
+
+# Update dependencies
+helm dependency update
+
+# Upgrade with new values
+helm upgrade magento . -f values.yaml -n magento --wait</code></pre>
+                    </div>
+                </section>
+
+                <section id="rollback">
+                    <h2>Rollback</h2>
+
+                    <div class="code-block">
+                        <pre><code># View history
+helm history magento -n magento
+
+# Rollback to previous version
+helm rollback magento -n magento</code></pre>
+                    </div>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="troubleshooting.html" class="btn btn-secondary">← Troubleshooting</a>
+                    <a href="../index.html" class="btn btn-primary">Back to Home</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Monitoring</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#prometheus">Prometheus</a></li>
+                        <li><a href="#grafana">Grafana</a></li>
+                        <li><a href="#logging">Logging</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Monitoring</h1>
+                <p class="lead">Setup monitoring and logging for your Magento deployment.</p>
+
+                <section id="prometheus">
+                    <h2>Prometheus</h2>
+                    <div class="code-block">
+                        <pre><code>helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm install prometheus prometheus-community/kube-prometheus-stack \\
+  -n monitoring --create-namespace</code></pre>
+                    </div>
+                </section>
+
+                <section id="grafana">
+                    <h2>Grafana Dashboards</h2>
+                    <p>Access Grafana to view metrics and create custom dashboards.</p>
+                </section>
+
+                <section id="logging">
+                    <h2>Centralized Logging</h2>
+                    <p>Use EFK stack (Elasticsearch, Fluentd, Kibana) or Loki for log aggregation.</p>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="persistence.html" class="btn btn-secondary">← Persistence</a>
+                    <a href="troubleshooting.html" class="btn btn-primary">Next: Troubleshooting →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

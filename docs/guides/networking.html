@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Networking and Ingress configuration for Magento 2 Helm Chart">
+    <title>Networking Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Networking Guide</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#ingress">Ingress Setup</a></li>
+                        <li><a href="#tls">TLS Certificates</a></li>
+                        <li><a href="#dns">DNS Configuration</a></li>
+                        <li><a href="#advanced">Advanced Routing</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Networking & Ingress</h1>
+                <p class="lead">Configure external access to your Magento deployment with Ingress and TLS.</p>
+
+                <section id="ingress">
+                    <h2>Ingress Configuration</h2>
+
+                    <h3>Basic Setup</h3>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - name: shop.your-domain.com
+      paths:
+        - path: "/"
+          serviceName: varnish
+          servicePort: 80</code></pre>
+                    </div>
+
+                    <h3>Multiple Paths</h3>
+                    <p>Route different paths to different services:</p>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  hosts:
+    - name: shop.your-domain.com
+      paths:
+        - path: "/"
+          serviceName: varnish
+          servicePort: 80
+        - path: "/pub/media"
+          serviceName: magento
+          servicePort: 80
+        - path: "/pub/static"
+          serviceName: magento
+          servicePort: 80</code></pre>
+                    </div>
+                </section>
+
+                <section id="tls">
+                    <h2>TLS Certificates</h2>
+
+                    <h3>Using cert-manager (Recommended)</h3>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  certManager: true
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  tls:
+    - secretName: magento-tls
+      hosts:
+        - shop.your-domain.com</code></pre>
+                    </div>
+
+                    <h3>Manual Certificate</h3>
+                    <div class="code-block">
+                        <pre><code># Create TLS secret
+kubectl create secret tls magento-tls \\
+  --cert=path/to/tls.crt \\
+  --key=path/to/tls.key \\
+  -n magento
+
+# Reference in values
+ingress:
+  tls:
+    - secretName: magento-tls
+      hosts:
+        - shop.your-domain.com</code></pre>
+                    </div>
+                </section>
+
+                <section id="dns">
+                    <h2>DNS Configuration</h2>
+
+                    <h3>Get Ingress IP</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get ingress -n magento
+
+# Look for EXTERNAL-IP or ADDRESS</code></pre>
+                    </div>
+
+                    <h3>DNS Records</h3>
+                    <p>Create an A record pointing to your ingress IP:</p>
+                    <div class="code-block">
+                        <pre><code>shop.your-domain.com.  A  <INGRESS-IP></code></pre>
+                    </div>
+                </section>
+
+                <section id="advanced">
+                    <h2>Advanced Configuration</h2>
+
+                    <h3>Rate Limiting</h3>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/limit-rps: "10"</code></pre>
+                    </div>
+
+                    <h3>Custom Timeouts</h3>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"</code></pre>
+                    </div>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="security.html" class="btn btn-secondary">← Security</a>
+                    <a href="persistence.html" class="btn btn-primary">Next: Persistence →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

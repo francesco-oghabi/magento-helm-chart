@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Troubleshooting guide for Magento 2 Helm Chart - solve common issues">
+    <title>Troubleshooting - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Troubleshooting</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#pod-issues">Pod Issues</a></li>
+                        <li><a href="#503-errors">503 Errors</a></li>
+                        <li><a href="#database">Database Issues</a></li>
+                        <li><a href="#storage">Storage Issues</a></li>
+                        <li><a href="#performance">Performance</a></li>
+                        <li><a href="#debugging">Debugging Tips</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Troubleshooting Guide</h1>
+                <p class="lead">Solutions to common issues you may encounter when deploying Magento 2 with this Helm chart.</p>
+
+                <section id="pod-issues">
+                    <h2>Pod Issues</h2>
+
+                    <h3>Pods Not Starting (CrashLoopBackOff)</h3>
+                    <p><strong>Symptoms:</strong> Pods repeatedly crash and restart</p>
+                    <p><strong>Diagnosis:</strong></p>
+                    <div class="code-block">
+                        <pre><code>kubectl get pods -n magento
+kubectl describe pod magento-xxx -n magento
+kubectl logs magento-xxx -n magento --previous</code></pre>
+                    </div>
+
+                    <p><strong>Common Causes:</strong></p>
+                    <ul>
+                        <li>Database connection issues</li>
+                        <li>Missing environment variables</li>
+                        <li>Incorrect MAGENTO_CLOUD_* configuration</li>
+                        <li>Insufficient resources</li>
+                    </ul>
+
+                    <h3>ImagePullBackOff</h3>
+                    <p><strong>Symptoms:</strong> Cannot pull container image</p>
+                    <div class="code-block">
+                        <pre><code># Check image name and tag
+kubectl describe pod magento-xxx -n magento | grep Image
+
+# Verify image exists
+docker pull custom/magento:2.4.7-p6
+
+# Check imagePullSecrets if using private registry
+kubectl get secret -n magento</code></pre>
+                    </div>
+
+                    <h3>Pending Pods</h3>
+                    <p><strong>Symptoms:</strong> Pods stuck in Pending state</p>
+                    <div class="code-block">
+                        <pre><code>kubectl describe pod magento-xxx -n magento
+
+# Common reasons:
+# - Insufficient cluster resources
+# - PVC not bound
+# - Node selector not matching</code></pre>
+                    </div>
+                </section>
+
+                <section id="503-errors">
+                    <h2>503 Service Unavailable</h2>
+
+                    <p>This chart specifically fixes 503 errors with ingress controller. If you still see them:</p>
+
+                    <h3>Check Readiness Probes</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get pods -n magento
+# Ensure READY shows x/x, not 0/x
+
+kubectl describe pod magento-xxx -n magento
+# Check readiness probe results</code></pre>
+                    </div>
+
+                    <h3>Verify Service Endpoints</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get endpoints -n magento
+
+# Should show IP addresses
+# If empty, pods aren't ready or labels don't match</code></pre>
+                    </div>
+
+                    <h3>Check Ingress Configuration</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl describe ingress magento -n magento
+
+# Verify:
+# - Backend service name matches
+# - Service port is correct
+# - Annotations are set</code></pre>
+                    </div>
+                </section>
+
+                <section id="database">
+                    <h2>Database Connection Issues</h2>
+
+                    <h3>Cannot Connect to Database</h3>
+                    <div class="code-block">
+                        <pre><code># Test connection from Magento pod
+kubectl exec -it magento-xxx -n magento -- bash
+
+# Inside pod:
+mysql -h mariadb -u magento -p magento
+
+# Check MariaDB is running
+kubectl get pods -n magento | grep mariadb
+
+# Check MariaDB logs
+kubectl logs mariadb-0 -n magento</code></pre>
+                    </div>
+
+                    <h3>Database Initialization Failed</h3>
+                    <div class="code-block">
+                        <pre><code># Check if database was created
+kubectl exec -it mariadb-0 -n magento -- bash
+mysql -u root -p
+SHOW DATABASES;
+USE magento;
+SHOW TABLES;</code></pre>
+                    </div>
+                </section>
+
+                <section id="storage">
+                    <h2>Storage Issues</h2>
+
+                    <h3>PVC Not Binding</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get pvc -n magento
+
+# Check status and events
+kubectl describe pvc magento-data -n magento
+
+# Verify storage class exists
+kubectl get storageclass
+
+# Check if storage class supports ReadWriteMany
+kubectl describe storageclass longhorn</code></pre>
+                    </div>
+
+                    <h3>Permission Denied Errors</h3>
+                    <div class="code-block">
+                        <pre><code># Check ownership in mounted volume
+kubectl exec -it magento-xxx -n magento -- ls -la /app/pub/media
+
+# Should be owned by UID 1000 (or configured user)
+# Fix if needed:
+kubectl exec -it magento-xxx -n magento -- chown -R 1000:1000 /app/pub/media</code></pre>
+                    </div>
+                </section>
+
+                <section id="performance">
+                    <h2>Performance Issues</h2>
+
+                    <h3>Slow Response Times</h3>
+                    <p><strong>Check Varnish:</strong></p>
+                    <div class="code-block">
+                        <pre><code># Verify Varnish is caching
+kubectl logs varnish-xxx -n magento
+
+# Check hit rate
+kubectl exec -it varnish-xxx -n magento -- varnishstat
+
+# Clear Varnish cache if needed
+kubectl exec -it varnish-xxx -n magento -- varnishadm "ban req.url ~ /"</code></pre>
+                    </div>
+
+                    <h3>High Memory Usage</h3>
+                    <div class="code-block">
+                        <pre><code># Check resource usage
+kubectl top pods -n magento
+
+# If near limits, increase resources:
+magento:
+  resources:
+    limits:
+      memory: 8Gi  # Increase from 4Gi</code></pre>
+                    </div>
+
+                    <h3>Redis Connection Issues</h3>
+                    <div class="code-block">
+                        <pre><code># Test Redis connection
+kubectl exec -it magento-xxx -n magento -- bash
+redis-cli -h redis ping
+
+# Should return PONG</code></pre>
+                    </div>
+                </section>
+
+                <section id="debugging">
+                    <h2>Debugging Tips</h2>
+
+                    <h3>Essential Commands</h3>
+                    <div class="code-block">
+                        <pre><code># Get all resources
+kubectl get all -n magento
+
+# Describe specific resource
+kubectl describe deployment magento -n magento
+
+# Watch pod status
+kubectl get pods -n magento -w
+
+# Get logs (last 100 lines)
+kubectl logs magento-xxx -n magento --tail=100
+
+# Follow logs in real-time
+kubectl logs -f magento-xxx -n magento
+
+# Get events
+kubectl get events -n magento --sort-by='.lastTimestamp'</code></pre>
+                    </div>
+
+                    <h3>Interactive Debugging</h3>
+                    <div class="code-block">
+                        <pre><code># Execute shell in running pod
+kubectl exec -it magento-xxx -n magento -- bash
+
+# Inside pod, check:
+# - Environment variables
+env | grep MAGENTO
+
+# - PHP configuration
+php -i | grep memory
+
+# - File permissions
+ls -la /app
+
+# - Processes
+ps aux</code></pre>
+                    </div>
+
+                    <h3>Network Debugging</h3>
+                    <div class="code-block">
+                        <pre><code># Test connectivity between pods
+kubectl exec -it magento-xxx -n magento -- ping mariadb
+
+# Test DNS resolution
+kubectl exec -it magento-xxx -n magento -- nslookup mariadb
+
+# Test service connectivity
+kubectl exec -it magento-xxx -n magento -- curl -v http://varnish:80</code></pre>
+                    </div>
+
+                    <h3>Helm Debugging</h3>
+                    <div class="code-block">
+                        <pre><code># Test template rendering
+helm template magento . -f values.yaml
+
+# Check release status
+helm status magento -n magento
+
+# Get release history
+helm history magento -n magento
+
+# Rollback if needed
+helm rollback magento 1 -n magento</code></pre>
+                    </div>
+                </section>
+
+                <section id="support">
+                    <h2>Getting Support</h2>
+                    <p>If you can't resolve your issue:</p>
+                    <ol>
+                        <li>Check <a href="https://github.com/francesco-oghabi/magento-helm-chart/issues">existing issues</a></li>
+                        <li>Search the <a href="https://github.com/francesco-oghabi/magento-helm-chart/discussions">discussions</a></li>
+                        <li>Open a new issue with:
+                            <ul>
+                                <li>Detailed description of the problem</li>
+                                <li>Steps to reproduce</li>
+                                <li>Relevant logs and configurations</li>
+                                <li>Environment details (K8s version, Helm version, etc.)</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="monitoring.html" class="btn btn-secondary">← Monitoring</a>
+                    <a href="../index.html" class="btn btn-primary">Back to Home</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

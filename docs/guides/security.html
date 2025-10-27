@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Security best practices for Magento 2 Helm Chart deployment on Kubernetes">
+    <title>Security Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Security Guide</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#overview">Security Overview</a></li>
+                        <li><a href="#secrets">Secrets Management</a></li>
+                        <li><a href="#network">Network Security</a></li>
+                        <li><a href="#containers">Container Security</a></li>
+                        <li><a href="#rbac">RBAC</a></li>
+                        <li><a href="#monitoring">Security Monitoring</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Security Guide</h1>
+                <p class="lead">Comprehensive security practices for deploying and maintaining Magento 2 on Kubernetes.</p>
+
+                <section id="overview">
+                    <h2>Security Overview</h2>
+                    <p>This chart is built with security as a priority, implementing multiple layers of protection:</p>
+                    <ul>
+                        <li>Non-root container execution</li>
+                        <li>Privilege escalation prevention</li>
+                        <li>Read-only root filesystems where possible</li>
+                        <li>Security contexts configured</li>
+                        <li>Network policies support</li>
+                    </ul>
+                </section>
+
+                <section id="secrets">
+                    <h2>Secrets Management</h2>
+
+                    <h3>Using Kubernetes Secrets</h3>
+                    <p>The recommended approach for production:</p>
+                    <div class="code-block">
+                        <pre><code># Create secret from file
+kubectl create secret generic magento-secrets \\
+  --from-literal=db-password=strong-password \\
+  --from-literal=admin-password=admin-password \\
+  -n magento
+
+# Reference in values.yaml
+secrets:
+  credentials:
+    name: magento-secrets</code></pre>
+                    </div>
+
+                    <h3>External Secrets Operator (ESO)</h3>
+                    <p>For enterprise environments with existing vaults:</p>
+                    <div class="code-block">
+                        <pre><code>secrets:
+  externalSecrets:
+    enabled: true
+    backend: vault
+    vaultServer: "https://vault.example.com"
+    vaultPath: "secret/data/magento"</code></pre>
+                    </div>
+
+                    <div class="note warning">
+                        <strong>Never commit secrets:</strong> Always use Kubernetes Secrets or ESO. Never store passwords in values.yaml files committed to version control.
+                    </div>
+
+                    <h3>Rotating Secrets</h3>
+                    <div class="code-block">
+                        <pre><code># Update secret
+kubectl create secret generic magento-secrets \\
+  --from-literal=db-password=new-password \\
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# Restart deployments to pick up changes
+kubectl rollout restart deployment/magento -n magento</code></pre>
+                    </div>
+                </section>
+
+                <section id="network">
+                    <h2>Network Security</h2>
+
+                    <h3>TLS Configuration</h3>
+                    <p>Always use TLS in production:</p>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  enabled: true
+  certManager: true
+  tls:
+    - secretName: magento-tls
+      hosts:
+        - your-domain.com
+
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"</code></pre>
+                    </div>
+
+                    <h3>Network Policies</h3>
+                    <p>Restrict pod-to-pod communication:</p>
+                    <div class="code-block">
+                        <pre><code>apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: magento-netpol
+  namespace: magento
+spec:
+  podSelector:
+    matchLabels:
+      app: magento
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: varnish
+    ports:
+    - protocol: TCP
+      port: 80
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: mariadb
+    ports:
+    - protocol: TCP
+      port: 3306</code></pre>
+                    </div>
+                </section>
+
+                <section id="containers">
+                    <h2>Container Security</h2>
+
+                    <h3>Security Contexts</h3>
+                    <p>Already configured in the chart:</p>
+                    <div class="code-block">
+                        <pre><code>securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false  # Magento needs write access</code></pre>
+                    </div>
+
+                    <h3>Image Security</h3>
+                    <ul>
+                        <li>Use custom-built images from trusted sources</li>
+                        <li>Scan images regularly with Trivy or similar tools</li>
+                        <li>Keep base images updated</li>
+                        <li>Use specific image tags, not <code>latest</code></li>
+                    </ul>
+
+                    <div class="code-block">
+                        <pre><code># Scan image with Trivy
+trivy image custom/magento:2.4.7-p6
+
+# Scan chart configurations
+trivy config .</code></pre>
+                    </div>
+                </section>
+
+                <section id="rbac">
+                    <h2>RBAC Configuration</h2>
+
+                    <h3>Service Account</h3>
+                    <div class="code-block">
+                        <pre><code>serviceAccount:
+  create: true
+  name: magento
+  annotations: {}
+
+rbac:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: ["secrets", "configmaps"]
+      verbs: ["get", "list"]</code></pre>
+                    </div>
+
+                    <h3>Principle of Least Privilege</h3>
+                    <p>Grant only necessary permissions:</p>
+                    <div class="code-block">
+                        <pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: magento-role
+  namespace: magento
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: ["magento-secrets"]
+  verbs: ["get"]</code></pre>
+                    </div>
+                </section>
+
+                <section id="monitoring">
+                    <h2>Security Monitoring</h2>
+
+                    <h3>Enable Audit Logging</h3>
+                    <p>Monitor access to sensitive resources:</p>
+                    <div class="code-block">
+                        <pre><code># Enable Kubernetes audit logs (cluster level)
+# Add to kube-apiserver flags:
+--audit-log-path=/var/log/kubernetes/audit.log
+--audit-policy-file=/etc/kubernetes/audit-policy.yaml</code></pre>
+                    </div>
+
+                    <h3>Security Scanning Schedule</h3>
+                    <ul>
+                        <li><strong>Daily:</strong> Automated vulnerability scans of running containers</li>
+                        <li><strong>Weekly:</strong> Review access logs and RBAC configurations</li>
+                        <li><strong>Monthly:</strong> Full security audit and penetration testing</li>
+                        <li><strong>Quarterly:</strong> Review and update security policies</li>
+                    </ul>
+
+                    <h3>Monitoring Tools</h3>
+                    <ul>
+                        <li><strong>Falco:</strong> Runtime security monitoring</li>
+                        <li><strong>Trivy:</strong> Vulnerability scanning</li>
+                        <li><strong>kube-bench:</strong> CIS Kubernetes Benchmark</li>
+                        <li><strong>OPA/Gatekeeper:</strong> Policy enforcement</li>
+                    </ul>
+                </section>
+
+                <section id="checklist">
+                    <h2>Security Checklist</h2>
+                    <ul>
+                        <li>✓ All secrets stored in Kubernetes Secrets or ESO</li>
+                        <li>✓ TLS enabled for all external endpoints</li>
+                        <li>✓ Network policies configured</li>
+                        <li>✓ Container security contexts set</li>
+                        <li>✓ RBAC configured with least privilege</li>
+                        <li>✓ Regular vulnerability scanning enabled</li>
+                        <li>✓ Audit logging configured</li>
+                        <li>✓ Strong passwords enforced</li>
+                        <li>✓ Regular security updates applied</li>
+                        <li>✓ Backup and disaster recovery plan in place</li>
+                    </ul>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="configuration.html" class="btn btn-secondary">← Configuration</a>
+                    <a href="networking.html" class="btn btn-primary">Next: Networking →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete installation guide for Magento 2 Helm Chart on Kubernetes">
+    <title>Installation Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Installation Guide</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#prerequisites">Prerequisites</a></li>
+                        <li><a href="#quick-start">Quick Start</a></li>
+                        <li><a href="#detailed-steps">Detailed Steps</a></li>
+                        <li><a href="#configuration">Configuration</a></li>
+                        <li><a href="#verification">Verification</a></li>
+                        <li><a href="#next-steps">Next Steps</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Installation Guide</h1>
+                <p class="lead">This guide will walk you through installing the Magento 2 Helm Chart on your Kubernetes cluster.</p>
+
+                <section id="prerequisites">
+                    <h2>Prerequisites</h2>
+                    <p>Before you begin, ensure you have the following:</p>
+
+                    <h3>Required</h3>
+                    <ul>
+                        <li><strong>Kubernetes Cluster</strong>: Version 1.24 or higher</li>
+                        <li><strong>Helm</strong>: Version 3.x or higher</li>
+                        <li><strong>kubectl</strong>: Configured to access your cluster</li>
+                        <li><strong>Storage Class</strong>: Supporting ReadWriteMany (RWX) access mode</li>
+                    </ul>
+
+                    <h3>Recommended</h3>
+                    <ul>
+                        <li><strong>Ingress Controller</strong>: nginx-ingress or similar</li>
+                        <li><strong>cert-manager</strong>: For automatic SSL certificate management</li>
+                        <li><strong>Longhorn</strong>: For persistent storage (recommended)</li>
+                    </ul>
+
+                    <h3>Verify Installation</h3>
+                    <div class="code-block">
+                        <pre><code># Check Kubernetes version
+kubectl version --short
+
+# Check Helm version
+helm version --short
+
+# Verify cluster access
+kubectl cluster-info</code></pre>
+                    </div>
+                </section>
+
+                <section id="quick-start">
+                    <h2>Quick Start</h2>
+                    <p>Get up and running in minutes with these commands:</p>
+
+                    <div class="code-block">
+                        <pre><code># Clone the repository
+git clone https://github.com/francesco-oghabi/magento-helm-chart.git
+cd magento-helm-chart
+
+# Create custom values file
+cp values.yaml values_custom.yaml
+
+# Edit your configuration
+nano values_custom.yaml
+
+# Deploy to Kubernetes
+helm upgrade -i -f values_custom.yaml \\
+  --create-namespace -n magento \\
+  --wait --timeout 15m \\
+  magento .</code></pre>
+                    </div>
+
+                    <div class="note info">
+                        <strong>Note:</strong> The installation may take 10-15 minutes depending on your cluster and internet connection.
+                    </div>
+                </section>
+
+                <section id="detailed-steps">
+                    <h2>Detailed Installation Steps</h2>
+
+                    <h3>Step 1: Clone the Repository</h3>
+                    <div class="code-block">
+                        <pre><code>git clone https://github.com/francesco-oghabi/magento-helm-chart.git
+cd magento-helm-chart</code></pre>
+                    </div>
+
+                    <h3>Step 2: Install Storage (Longhorn)</h3>
+                    <p>If you don't have a storage class with RWX support, install Longhorn:</p>
+                    <div class="code-block">
+                        <pre><code>helm repo add longhorn https://charts.longhorn.io
+helm repo update
+helm install longhorn longhorn/longhorn \\
+  --namespace longhorn-system \\
+  --create-namespace</code></pre>
+                    </div>
+
+                    <h3>Step 3: Install cert-manager (Optional)</h3>
+                    <p>For automatic SSL certificate management:</p>
+                    <div class="code-block">
+                        <pre><code>kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.0/cert-manager.yaml</code></pre>
+                    </div>
+
+                    <h3>Step 4: Configure Values</h3>
+                    <p>Create and customize your values file:</p>
+                    <div class="code-block">
+                        <pre><code>cp values.yaml values_custom.yaml
+nano values_custom.yaml</code></pre>
+                    </div>
+
+                    <p>Key configurations to update:</p>
+                    <ul>
+                        <li>Domain name in <code>ingress.hosts</code></li>
+                        <li>MAGENTO_CLOUD_ROUTES (base64 encoded)</li>
+                        <li>MAGENTO_CLOUD_RELATIONSHIPS (base64 encoded)</li>
+                        <li>Database passwords</li>
+                        <li>Storage class name</li>
+                    </ul>
+
+                    <h3>Step 5: Deploy the Chart</h3>
+                    <div class="code-block">
+                        <pre><code>helm upgrade -i -f values_custom.yaml \\
+  --create-namespace -n magento \\
+  --wait --timeout 15m \\
+  magento .</code></pre>
+                    </div>
+
+                    <div class="note warning">
+                        <strong>Warning:</strong> Make sure to review all sensitive values before deploying to production.
+                    </div>
+                </section>
+
+                <section id="configuration">
+                    <h2>Configuration</h2>
+
+                    <h3>Domain Configuration</h3>
+                    <p>Update your domain in the ingress section:</p>
+                    <div class="code-block">
+                        <pre><code>ingress:
+  enabled: true
+  hosts:
+    - name: your-domain.com
+  certManager: true
+  tls:
+    - secretName: magento-tls
+      hosts:
+        - your-domain.com</code></pre>
+                    </div>
+
+                    <h3>Database Configuration</h3>
+                    <div class="code-block">
+                        <pre><code>mariadb:
+  enabled: true
+  auth:
+    rootPassword: "change-this-password"
+    database: magento
+    username: magento
+    password: "change-this-password"</code></pre>
+                    </div>
+
+                    <h3>Storage Configuration</h3>
+                    <div class="code-block">
+                        <pre><code>persistence:
+  enabled: true
+  storageClassName: "longhorn"
+  accessMode: ReadWriteMany
+  size: 10Gi</code></pre>
+                    </div>
+                </section>
+
+                <section id="verification">
+                    <h2>Verification</h2>
+
+                    <h3>Check Pod Status</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get pods -n magento</code></pre>
+                    </div>
+
+                    <h3>Check Services</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get svc -n magento</code></pre>
+                    </div>
+
+                    <h3>Check Ingress</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl get ingress -n magento</code></pre>
+                    </div>
+
+                    <h3>View Logs</h3>
+                    <div class="code-block">
+                        <pre><code>kubectl logs -n magento deployment/magento -f</code></pre>
+                    </div>
+                </section>
+
+                <section id="next-steps">
+                    <h2>Next Steps</h2>
+                    <ul>
+                        <li><a href="configuration.html">Advanced Configuration</a></li>
+                        <li><a href="security.html">Security Hardening</a></li>
+                        <li><a href="monitoring.html">Setup Monitoring</a></li>
+                        <li><a href="troubleshooting.html">Troubleshooting Guide</a></li>
+                    </ul>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="../index.html" class="btn btn-secondary">Back to Home</a>
+                    <a href="configuration.html" class="btn btn-primary">Next: Configuration →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

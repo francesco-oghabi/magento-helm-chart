@@ -1,0 +1,42 @@
+title: Magento 2 Helm Chart
+description: Production-ready Helm Chart for deploying Magento 2 on Kubernetes
+author: Francesco Oghabi
+url: "https://francesco-oghabi.github.io"
+baseurl: "/magento-helm-chart"
+
+# Theme (using default GitHub Pages theme)
+theme: null
+
+# Exclude from processing
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+
+# Include these files
+include:
+  - _config.yml
+
+# Markdown processor
+markdown: kramdown
+
+# Plugins
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+# SEO settings
+lang: en_US
+logo: /images/logo.png
+
+# Social
+social:
+  name: Francesco Oghabi
+  links:
+    - https://github.com/francesco-oghabi
+    - https://oghabi.it
+
+# Google Analytics (add your tracking ID)
+# google_analytics: UA-XXXXXXXXX-X

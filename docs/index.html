@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Production-ready Helm Chart for Magento 2 deployment on Kubernetes - Complete documentation and guides">
+    <meta name="keywords" content="Magento 2, Helm Chart, Kubernetes, Docker, DevOps, E-commerce, Cloud Native">
+    <meta name="author" content="Francesco Oghabi">
+    <title>Magento 2 Helm Chart - Production-Ready Kubernetes Deployment</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1>Magento 2 Helm Chart</h1>
+                    <p class="tagline">Production-Ready Kubernetes Deployment</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#getting-started">Getting Started</a></li>
+                    <li><a href="#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                    <li><a href="https://oghabi.it" target="_blank">Oghabi.it</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h2>Deploy Magento 2 to Kubernetes with Confidence</h2>
+                <p class="hero-description">
+                    A production-ready, battle-tested Helm chart for deploying Magento 2 and all its dependencies
+                    on Kubernetes. Built with security, scalability, and best practices in mind.
+                </p>
+                <div class="cta-buttons">
+                    <a href="#getting-started" class="btn btn-primary">Get Started</a>
+                    <a href="https://github.com/francesco-oghabi/magento-helm-chart" class="btn btn-secondary" target="_blank">View on GitHub</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2>Key Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <h3>Production Ready</h3>
+                        <p>Tested and optimized for production environments with comprehensive configuration options.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Security First</h3>
+                        <p>Non-root containers, privilege escalation protection, and built-in security best practices.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📦</div>
+                        <h3>Complete Stack</h3>
+                        <p>Includes MariaDB, OpenSearch, Redis, RabbitMQ, Varnish, and automatic SSL with cert-manager.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>High Performance</h3>
+                        <p>Optimized configuration with Varnish caching and optional imgproxy for image optimization.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔧</div>
+                        <h3>Fully Customizable</h3>
+                        <p>Extensive values.yaml configuration with sensible defaults and clear documentation.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>No Vendor Lock-in</h3>
+                        <p>Custom-built images maintained independently, ensuring full control over updates and security.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="getting-started" class="getting-started">
+            <div class="container">
+                <h2>Getting Started</h2>
+                <div class="quick-start">
+                    <h3>Quick Start</h3>
+                    <div class="code-block">
+                        <pre><code># Clone the repository
+git clone https://github.com/francesco-oghabi/magento-helm-chart.git
+cd magento-helm-chart
+
+# Review and customize values
+cp values.yaml values_custom.yaml
+# Edit values_custom.yaml with your configuration
+
+# Deploy to Kubernetes
+helm upgrade -i -f values_custom.yaml \\
+  --create-namespace -n magento \\
+  magento .</code></pre>
+                    </div>
+                </div>
+
+                <div class="prerequisites">
+                    <h3>Prerequisites</h3>
+                    <ul>
+                        <li><strong>Kubernetes cluster</strong> (1.24+)</li>
+                        <li><strong>Helm</strong> (3.x)</li>
+                        <li><strong>kubectl</strong> configured</li>
+                        <li><strong>Storage class</strong> with ReadWriteMany support (e.g., Longhorn)</li>
+                        <li><strong>Ingress controller</strong> (e.g., nginx-ingress)</li>
+                        <li><strong>cert-manager</strong> (optional, for automatic SSL)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="documentation" class="documentation">
+            <div class="container">
+                <h2>Documentation</h2>
+                <div class="doc-grid">
+                    <a href="guides/installation.html" class="doc-card">
+                        <h3>📖 Installation Guide</h3>
+                        <p>Step-by-step installation instructions for different environments.</p>
+                    </a>
+                    <a href="guides/configuration.html" class="doc-card">
+                        <h3>⚙️ Configuration</h3>
+                        <p>Complete configuration reference and best practices.</p>
+                    </a>
+                    <a href="guides/security.html" class="doc-card">
+                        <h3>🔐 Security</h3>
+                        <p>Security hardening, secrets management, and compliance.</p>
+                    </a>
+                    <a href="guides/networking.html" class="doc-card">
+                        <h3>🌐 Networking & Ingress</h3>
+                        <p>Configure ingress, TLS certificates, and domain routing.</p>
+                    </a>
+                    <a href="guides/persistence.html" class="doc-card">
+                        <h3>💾 Persistence</h3>
+                        <p>Storage configuration and Longhorn integration.</p>
+                    </a>
+                    <a href="guides/monitoring.html" class="doc-card">
+                        <h3>📊 Monitoring</h3>
+                        <p>Monitoring, logging, and observability setup.</p>
+                    </a>
+                    <a href="guides/troubleshooting.html" class="doc-card">
+                        <h3>🔍 Troubleshooting</h3>
+                        <p>Common issues and solutions.</p>
+                    </a>
+                    <a href="guides/upgrade.html" class="doc-card">
+                        <h3>⬆️ Upgrade Guide</h3>
+                        <p>Safely upgrade your Magento deployment.</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="architecture">
+            <div class="container">
+                <h2>Architecture Overview</h2>
+                <p>The Helm chart deploys a complete Magento 2 stack with the following components:</p>
+                <div class="architecture-diagram">
+                    <div class="component">
+                        <h4>Magento 2</h4>
+                        <p>PHP 8.3 + Nginx on Alpine Linux</p>
+                    </div>
+                    <div class="component">
+                        <h4>MariaDB</h4>
+                        <p>Primary database</p>
+                    </div>
+                    <div class="component">
+                        <h4>OpenSearch</h4>
+                        <p>Search engine</p>
+                    </div>
+                    <div class="component">
+                        <h4>Redis</h4>
+                        <p>Cache & sessions</p>
+                    </div>
+                    <div class="component">
+                        <h4>RabbitMQ</h4>
+                        <p>Message queue</p>
+                    </div>
+                    <div class="component">
+                        <h4>Varnish</h4>
+                        <p>HTTP cache</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="why-choose">
+            <div class="container">
+                <h2>Why Choose This Chart?</h2>
+                <div class="comparison">
+                    <div class="comparison-item">
+                        <h3>🎯 Battle-Tested</h3>
+                        <p>Used in production environments, continuously improved based on real-world usage.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3>🔄 Independent Updates</h3>
+                        <p>All images are custom-built and maintained, ensuring timely security updates without vendor dependencies.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3>📚 Comprehensive Documentation</h3>
+                        <p>Detailed guides, examples, and troubleshooting resources.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3>🤝 Community Driven</h3>
+                        <p>Open source with active maintenance and community contributions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container">
+                <h2>Ready to Deploy?</h2>
+                <p>Get started with Magento 2 on Kubernetes today</p>
+                <div class="cta-buttons">
+                    <a href="guides/installation.html" class="btn btn-primary">Read Installation Guide</a>
+                    <a href="https://github.com/francesco-oghabi/magento-helm-chart/issues" class="btn btn-secondary" target="_blank">Get Support</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Magento 2 Helm Chart</h4>
+                    <p>Production-ready Kubernetes deployment for Magento 2</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links</h4>
+                    <ul>
+                        <li><a href="https://github.com/francesco-oghabi/magento-helm-chart">GitHub Repository</a></li>
+                        <li><a href="https://github.com/francesco-oghabi/magento-helm-chart/issues">Issue Tracker</a></li>
+                        <li><a href="https://github.com/francesco-oghabi/magento-helm-chart/blob/main/CONTRIBUTING.md">Contributing</a></li>
+                        <li><a href="https://github.com/francesco-oghabi/magento-helm-chart/blob/main/LICENSE">License</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="https://kubernetes.io/docs/">Kubernetes Docs</a></li>
+                        <li><a href="https://helm.sh/docs/">Helm Docs</a></li>
+                        <li><a href="https://experienceleague.adobe.com/docs/commerce.html">Magento Docs</a></li>
+                        <li><a href="https://oghabi.it">Oghabi.it</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Author</h4>
+                    <p>Maintained by <a href="https://oghabi.it" target="_blank">Francesco Oghabi</a></p>
+                    <p>Licensed under <a href="https://github.com/francesco-oghabi/magento-helm-chart/blob/main/LICENSE">MIT License</a></p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart Contributors. All rights reserved.</p>
+                <p>Visit <a href="https://oghabi.it" target="_blank">oghabi.it</a> for more DevOps and Cloud Native solutions.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

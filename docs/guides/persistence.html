@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persistence Guide - Magento 2 Helm Chart | Oghabi.it</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/docs.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-brand">
+                    <h1><a href="../index.html">Magento 2 Helm Chart</a></h1>
+                    <p class="tagline">Persistence</p>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="https://github.com/francesco-oghabi/magento-helm-chart" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="doc-content">
+        <div class="container">
+            <aside class="sidebar">
+                <nav class="doc-nav">
+                    <h3>On This Page</h3>
+                    <ul>
+                        <li><a href="#overview">Overview</a></li>
+                        <li><a href="#longhorn">Longhorn Setup</a></li>
+                        <li><a href="#configuration">Configuration</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <article class="doc-article">
+                <h1>Persistence</h1>
+                <p class="lead">Configure storage for Magento media files and database.</p>
+
+                <section id="overview">
+                    <h2>Storage Requirements</h2>
+                    <p>Magento requires ReadWriteMany (RWX) storage for media files shared across pods.</p>
+                </section>
+
+                <section id="longhorn">
+                    <h2>Longhorn Setup</h2>
+                    <div class="code-block">
+                        <pre><code>helm repo add longhorn https://charts.longhorn.io
+helm install longhorn longhorn/longhorn \\
+  --namespace longhorn-system \\
+  --create-namespace</code></pre>
+                    </div>
+                </section>
+
+                <section id="configuration">
+                    <h2>Configuration</h2>
+                    <div class="code-block">
+                        <pre><code>persistence:
+  enabled: true
+  storageClassName: "longhorn"
+  accessMode: ReadWriteMany
+  size: 10Gi</code></pre>
+                    </div>
+                </section>
+
+                <div class="doc-footer">
+                    <a href="networking.html" class="btn btn-secondary">← Networking</a>
+                    <a href="monitoring.html" class="btn btn-primary">Next: Monitoring →</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Magento 2 Helm Chart. Visit <a href="https://oghabi.it">oghabi.it</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>
