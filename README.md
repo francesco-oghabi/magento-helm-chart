@@ -1,7 +1,7 @@
 # Magento2 Helm Chart
 
-This is a production ready helm chart for Magento2 and his services.
-You can deploy immediatly:
+This is a production ready helm chart for Magento2 and its services.
+You can deploy immediately:
 - Database (mariadb)
 - Opensearch
 - Redis
@@ -13,11 +13,10 @@ You can deploy immediatly:
 The project includes best-of-breed charts from Bitnami, Elasticsearch and others to give maximum flexibility for deploying and
 configuring the services.
 
-Actually, due to (Bitnami Bombshell)[https://medium.com/@talkimhi/bitnamis-august-28th-bombshell-the-end-of-free-container-images-as-we-know-them-74fe5cdfb882] we want to 
-switch all Bitnami container to maintained homemage services
+**Note on Bitnami Dependencies**: Following the [Bitnami Bombshell](https://medium.com/@talkimhi/bitnamis-august-28th-bombshell-the-end-of-free-container-images-as-we-know-them-74fe5cdfb882), this project has resolved all Bitnami-related issues. All service images are now custom-built and maintained by the project maintainer, ensuring full control over updates and compatibility.
 
 ## Thanks To
-Really Thanks  to phoenix media for their great work. They were the first to provide a Magento2 Helm Chart Open Source.
+Special thanks to Phoenix Media for their great work. They were the first to provide a Magento2 Helm Chart Open Source.
 Without them this project would not exist.
 
 ### Difference with Phoenix Media Helm Chart
@@ -27,18 +26,19 @@ Without them this project would not exist.
 - Direct configuration of TLS via Helm Chart
 - Non-root permission for pods
 - Attention to privilege escalation
-- Avoid Bitnami and keep open source packages
+- Custom-built service images independent from Bitnami, ensuring full control over updates
 
 
 ## TL;DR
 
 
 ## Magento2 base image
-The chart references [mine](https://oghabi.it) Magento2 Docker image. It consists of an
-[Alpine nginx+PHP8.3 base image](https://github.com/francesco-oghabi/php-nginx), 
+The chart references custom-built Magento2 Docker images maintained by the project owner. It consists of an
+[Alpine nginx+PHP8.3 base image](https://github.com/francesco-oghabi/php-nginx),
 [Magento 2.4.7-p6](https://github.com/francesco-oghabi/magento2)
-and a few Composer packages to add [build+deploy scripts](https://github.com/PHOENIX-MEDIA/magento2-cloud-build). The image is available on [DockerHub](https://hub.docker.com/r/phoenixmedia/magento2)
-and the source code including Github Action is available in the [magento2-build repository](https://github.com/PHOENIX-MEDIA/magento2-build).
+and a few Composer packages to add [build+deploy scripts](https://github.com/PHOENIX-MEDIA/magento2-cloud-build).
+
+**All service images are custom-built and actively maintained by the project maintainer**, ensuring timely updates and full compatibility with the Helm chart.
 
 ## Magento ECE-Tools
 > ECE-Tools is a set of scripts and tools designed to manage and deploy Cloud projects.
@@ -67,7 +67,7 @@ secrets:
   credentials:
     data:
       MAGENTO_CLOUD_ROUTES: <base64-encoded-string-containing-your-domain>
-      MAGENTO_CLOUD_ROUTES: <base64-encoded-string-containing-your-domain>
+      MAGENTO_CLOUD_RELATIONSHIPS: <base64-encoded-string-containing-your-relationships>
 
 ingress:
   hosts:

@@ -1,0 +1,68 @@
+name: Question
+description: Ask a question about the Helm chart
+title: "[Question]: "
+labels: ["question", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have a question? We're here to help!
+
+        **Note**: For general discussions, consider using [GitHub Discussions](../../discussions) instead.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+      placeholder: Ask your question in detail...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Question Category
+      description: What is your question about?
+      options:
+        - Installation and Setup
+        - Configuration
+        - Troubleshooting
+        - Best Practices
+        - Integration with other services
+        - Upgrading
+        - Performance
+        - Security
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Provide any relevant context about your environment or what you're trying to achieve
+      placeholder: |
+        What I'm trying to do:
+        My environment:
+        What I've tried so far:
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant Configuration
+      description: If applicable, share relevant parts of your configuration
+      render: yaml
+      placeholder: |
+        # Paste relevant configuration here
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I have checked the README and documentation
+          required: true
+        - label: I have searched for existing issues and discussions
+          required: true
