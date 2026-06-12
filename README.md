@@ -206,3 +206,5 @@ for each environment and tune the resource limits and configuration values of th
 - Add CertManager for managing lets encrypt
 - Fix Error 503 for ingress controller
 
+---
+Maintained by [Francesco Oghabi](https://oghabi.it/it-it/) — Magento/Adobe Commerce & cloud consulting. Managed Magento on Kubernetes: [consulenza Magento](https://oghabi.it/it-it/sviluppatore-magento-italia/).
